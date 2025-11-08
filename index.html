@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Access Single File</title>
+    
+    <!-- CSS styles are placed here within the <style> tag -->
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        #videoElement {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background-color: #000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        #startButton {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #startButton:hover {
+            background-color: #0056b3;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Live Camera Feed</h1>
+    
+    <!-- The video element where the camera stream will be displayed -->
+    <video id="videoElement" autoplay playsinline muted></video>
+    
+    <!-- Button to explicitly start the camera -->
+    <button id="startButton">Start Camera</button>
+    
+    <!-- Area for displaying error messages -->
+    <p id="errorMessage" class="error-message"></p>
+
+    <!-- JavaScript code is placed here within the <script> tag -->
+    <script>
+        // Get references to the HTML elements
+        const videoElement = document.getElementById('videoElement');
+        const startButton = document.getElementById('startButton');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Function to handle starting the camera stream
+        async function startCamera() {
+            errorMessage.textContent = ''; // Clear any previous errors
+            try {
+                // Request access to the user's camera (video only, no audio)
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                
+                // Attach the live stream to the video element's source
+                videoElement.srcObject = stream;
+                
+                // Hide the start button once the camera is active
+                startButton.style.display = 'none';
+
+            } catch (error) {
+                // Handle potential errors (user denial, no camera found, etc.)
+                console.error('Error accessing the camera: ', error);
+                errorMessage.textContent = 'Could not access the camera. Please ensure you are using HTTPS and grant permissions.';
+                
+                // Re-show the button in case of failure so the user can retry
+                startButton.style.display = 'inline-block';
+            }
+        }
+
+        // Add an event listener to the button to call the startCamera function
+        startButton.addEventListener('click', startCamera);
+    </script>
+</body>
+</html>
